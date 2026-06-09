@@ -3,7 +3,7 @@ import { Auth } from "@/constants/Enums"
 const page = () => {
   return (
     <div>
-        <AuthForm isAuthView={Auth.currentAuthViewSignIn}/>
+      <AuthForm isAuthView={Auth.AuthViewSignIn} />
     </div>
   )
 }

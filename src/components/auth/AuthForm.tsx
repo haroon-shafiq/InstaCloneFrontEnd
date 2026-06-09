@@ -7,12 +7,14 @@ import { Auth } from "@/constants/Enums";
 import { register as registerUser } from "@/services/Auth"
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
-import { AuthFormData, AuthFormProps } from "@/types/Form.type";
-import {  User2 } from 'lucide-react';
+import { AuthFormData, AuthFormProps, RegisterRequest } from "@/types/Form";
+import { User2 } from 'lucide-react';
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SocialLoginButtons } from "../SocialLoginButtons";
+
+
 
 export const AuthForm = ({ isAuthView }: AuthFormProps) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -41,43 +43,40 @@ export const AuthForm = ({ isAuthView }: AuthFormProps) => {
       reader.readAsDataURL(file);
     }
   };
-  
+
   const onSubmit: SubmitHandler<AuthFormData> = async (data) => {
     try {
       setIsLoading(true);
 
       if (isSignUp) {
         const signUpData = data as SignUpSchemaType;
-
         const formData = new FormData();
         formData.append("userName", signUpData.userName);
         formData.append("email", signUpData.email);
         formData.append("password", signUpData.password);
-        
+
         if (avatarFile) {
           formData.append("avatarUrl", avatarFile);
         }
-        const response = await registerUser(formData);
-
+        console.log("Form Data:", formData);
+        const response = await registerUser(formData)
         if (response.success) {
           toast.success(response?.message);
           router.push("/signin");
         }
       } else {
         const signInData = data as SignInSchemaType;
-        
-
         const response = await signIn("credentials", {
           email: signInData.email,
           password: signInData.password,
-          redirect: false, 
+          redirect: false,
         });
 
         if (response?.error) {
           toast.error(response.error);
         } else {
           toast.success("Login successful");
-          router.replace("/dashboard");
+          router.replace("/home");
           router.refresh();
         }
       }
@@ -88,29 +87,26 @@ export const AuthForm = ({ isAuthView }: AuthFormProps) => {
       setIsLoading(false);
     }
   };
+
   return (
     <section className="w-full min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md mx-auto">
-        
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="bg-white border shadow-xl rounded-2xl p-8 sm:p-10 space-y-6"
-        >
-          <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold">
-              {isSignIn ? Auth.AuthViewSignIn : Auth.createAccountText}
-            </h1>
-            <p className="text-sm text-gray-500">Enter your email and password</p>
-          </div>
+      <div className="w-full max-w-md mx-auto bg-white border shadow-xl rounded-2xl p-8 sm:p-10 space-y-6">
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl font-bold">
+            {isSignIn ? Auth.AuthViewSignIn : Auth.createAccountText}
+          </h1>
+          <p className="text-sm text-gray-500">Enter your credentials</p>
+        </div>
 
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {isSignUp && (
             <div className="flex flex-col items-center justify-center space-y-2">
-              <input 
-                type="file" 
-                accept="image/*" 
+              <input
+                type="file"
+                accept="image/*"
                 ref={fileInputRef}
                 onChange={handleAvatarChange}
-                className="hidden" 
+                className="hidden"
               />
               <button
                 type="button"
@@ -119,13 +115,7 @@ export const AuthForm = ({ isAuthView }: AuthFormProps) => {
                 className="group relative border-2 border-dashed border-gray-300 hover:border-[#FE3643] rounded-full w-24 h-24 overflow-hidden flex items-center justify-center bg-gray-50 transition-colors"
               >
                 {avatarPreview ? (
-                  <Image
-                    src={avatarPreview}
-                    alt="Avatar preview"
-                    className="w-full h-full object-cover"
-                    width={96}
-                    height={96}
-                  />
+                  <Image src={avatarPreview} alt="Avatar preview" className="w-full h-full object-cover" width={96} height={96} />
                 ) : (
                   <div className="text-center p-2">
                     <User2 className="w-6 h-6 text-gray-400 mx-auto" />
@@ -140,15 +130,13 @@ export const AuthForm = ({ isAuthView }: AuthFormProps) => {
           <div className="space-y-4">
             {isSignUp && (
               <div className="space-y-1.5 flex flex-col ">
-                <label htmlFor="userName" className="text-sm font-medium">
-                  Name
-                </label>
+                <label htmlFor="userName" className="text-sm font-medium">Name</label>
                 <input
                   type="text"
                   id="userName"
                   disabled={isLoading}
                   placeholder="Enter your name"
-                  {...register("userName")} 
+                  {...register("userName")}
                   className="w-full px-4 py-3 border rounded-xl placeholder-gray-400 focus:outline-none focus:border-[#FE3643] disabled:opacity-50"
                 />
                 <p className="text-red-500 text-xs">{"userName" in errors && errors.userName?.message}</p>
@@ -156,9 +144,7 @@ export const AuthForm = ({ isAuthView }: AuthFormProps) => {
             )}
 
             <div className="space-y-1.5 flex flex-col">
-              <label htmlFor="email" className="text-sm font-medium">
-                Email Address
-              </label>
+              <label htmlFor="email" className="text-sm font-medium">Email Address</label>
               <input
                 id="email"
                 type="email"
@@ -171,9 +157,7 @@ export const AuthForm = ({ isAuthView }: AuthFormProps) => {
             </div>
 
             <div className="space-y-1.5 flex flex-col">
-              <label htmlFor="password" className="text-sm font-medium">
-                Password
-              </label>
+              <label htmlFor="password" className="text-sm font-medium">Password</label>
               <input
                 id="password"
                 type="password"
@@ -184,39 +168,40 @@ export const AuthForm = ({ isAuthView }: AuthFormProps) => {
               />
               <p className="text-red-500 text-xs">{errors.password?.message}</p>
             </div>
-            
+
             <button
               type="submit"
               disabled={isLoading}
               className="w-full flex justify-center bg-[#FE3643] text-white rounded-2xl px-3 py-3 hover:bg-[#FE3643]/90 transition-colors font-medium disabled:bg-gray-400"
             >
-              {isLoading ? (
-                isSignUp ? "Signing up..." : "Signing in..."
-              ) : (
-                isSignUp ? Auth.AuthViewSignUp : Auth.AuthViewSignIn
-              )} 
+              {isLoading ? (isSignUp ? "Signing up..." : "Signing in...") : (isSignUp ? Auth.AuthViewSignUp : Auth.AuthViewSignIn)}
             </button>
-
-            <div className="text-center text-sm">
-              {isSignUp ? (
-                <>
-                  Already have an account?{" "}
-                  <Link href="/signin" className="text-[#FE3643] font-semibold hover:underline">
-                    Log in
-                  </Link>
-                </>
-              ) : (
-                <div className="space-y-3">
-            <SocialLoginButtons callbackUrl="/dashboard"  disabled={isLoading}/>
-                  Don't have an account?{" "}
-                  <Link href="/signup" className="text-[#FE3643] font-semibold hover:underline">
-                    Sign up
-                  </Link>
-                </div>
-              )}
-            </div>
           </div>
         </form>
+        {isSignIn && (
+          <>
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center"><span className="w-full border-t"></span></div>
+              <div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-2 text-gray-500">Or continue with</span></div>
+            </div>
+            <SocialLoginButtons />
+          </>
+        )}
+
+        <div className="text-center text-sm mt-4">
+          {isSignUp ? (
+            <>
+              Already have an account?{" "}
+              <Link href="/signin" className="text-[#FE3643] font-semibold hover:underline">Log in</Link>
+            </>
+          ) : (
+            <>
+              Don't have an account?{" "}
+              <Link href="/signup" className="text-[#FE3643] font-semibold hover:underline">Sign up</Link>
+            </>
+          )}
+        </div>
+
       </div>
     </section>
   );

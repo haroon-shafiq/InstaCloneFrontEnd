@@ -2,7 +2,7 @@ import { providers } from "@/constants/SocialLoginProviders";
 import { signIn } from "next-auth/react";
 
 
-export const SocialLoginButtons = ({ callbackUrl = "/dashboard", disabled= false }) => {
+export const SocialLoginButtons = ({ callbackUrl = "/home", disabled = false }) => {
   return (
     <div className="flex flex-col gap-3 w-full">
       {providers.map(({ id, label, icon, className }) => (

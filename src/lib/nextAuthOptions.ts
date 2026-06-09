@@ -118,5 +118,5 @@ export const authOptions = {
 
   session: { strategy: "jwt" as const },
   pages: { signIn: "/signin" },
-  secret: env.NEXT_AUTH_SECRET,
+  secret: env.NEXTAUTH_SECRET,
 };

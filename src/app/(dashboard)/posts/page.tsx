@@ -1,6 +1,6 @@
 const page = () => {
   return (
-    <div className="flex justify-center items-center h-full">
+    <div className="">
       post page
     </div>
   )

@@ -10,6 +10,10 @@ export const SignInSchema = yup.object({
   email: yup.string().email("Invalid email address").required("Email is required"),
   password: yup.string().required("Password is required"),
 });
+export const CreatePostSchema = yup.object({
+  description: yup.string().optional()
+})
 
 export type SignUpSchemaType = yup.InferType<typeof SignUpSchema>;
 export type SignInSchemaType = yup.InferType<typeof SignInSchema>;
+export type CreatePostSchemaType = yup.InferType<typeof CreatePostSchema>;
